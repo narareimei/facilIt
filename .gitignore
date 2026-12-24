@@ -12,3 +12,11 @@ Thumbs.db
 
 # Logs / Temporary
 *.log
+
+# C# / .NET
+bin/
+obj/
+*.user
+*.suo
+packages/
+.vs/

@@ -27,11 +27,11 @@
 
 **Purpose**: 移植可能な3層構造（Core / Infrastructure / App）とテストプロジェクトの骨格を作成する。
 
-- [ ] T001 Create solution `FacilIt.sln` and directory layout (`src/`, `tests/`) at repository root `FacilIt.sln`
-- [ ] T002 [P] Create platform-independent core library project `src/FacilIt.Core/FacilIt.Core.csproj` (`net9.0`, zero external/UI dependencies)
-- [ ] T003 [P] Create infrastructure project `src/FacilIt.Infrastructure/FacilIt.Infrastructure.csproj` (`net9.0`, referencing `FacilIt.Core`)
-- [ ] T004 [P] Create WPF application project `src/FacilIt.App/FacilIt.App.csproj` (`net9.0-windows`, referencing `FacilIt.Core` and `FacilIt.Infrastructure`)
-- [ ] T005 [P] Create xUnit test projects `tests/FacilIt.Core.Tests/FacilIt.Core.Tests.csproj` and `tests/FacilIt.Infrastructure.Tests/FacilIt.Infrastructure.Tests.csproj`
+- [X] T001 Create solution `FacilIt.sln` and directory layout (`src/`, `tests/`) at repository root `FacilIt.sln`
+- [X] T002 [P] Create platform-independent core library project `src/FacilIt.Core/FacilIt.Core.csproj` (`net9.0`, zero external/UI dependencies)
+- [X] T003 [P] Create infrastructure project `src/FacilIt.Infrastructure/FacilIt.Infrastructure.csproj` (`net9.0`, referencing `FacilIt.Core`)
+- [X] T004 [P] Create WPF application project `src/FacilIt.App/FacilIt.App.csproj` (`net9.0-windows`, referencing `FacilIt.Core` and `FacilIt.Infrastructure`)
+- [X] T005 [P] Create xUnit test projects `tests/FacilIt.Core.Tests/FacilIt.Core.Tests.csproj` and `tests/FacilIt.Infrastructure.Tests/FacilIt.Infrastructure.Tests.csproj`
 
 ---
 
@@ -41,10 +41,10 @@
 
 **⚠️ CRITICAL**: すべてのユーザーストーリー作業・別セッションテスト作成はこのフェーズ完了後に開始する。
 
-- [ ] T006 [P] Create core data models (`ProjectDocument`, `ThoughtData`, `ThoughtTree`, `ThoughtNode`, `NodeRelation`) with exact fields from `data-model.md` in `src/FacilIt.Core/Models/ThoughtModels.cs`
-- [ ] T007 [P] Create rendering models (`RenderingState`, `NodeRenderStyle`) with default values from `data-model.md` in `src/FacilIt.Core/Models/RenderingModels.cs`
-- [ ] T008 [P] Define `ITreeService`, `IGridSnapService`, `IFoldLevelService`, `IZoomService`, `IColorValidationService` signatures per `contracts/core-domain-api.md` in `src/FacilIt.Core/Services/IServices.cs`
-- [ ] T009 [P] Define `IProjectStorage` and `ProjectLoadResult` per `contracts/core-domain-api.md` in `src/FacilIt.Core/Ports/IProjectStorage.cs`
+- [X] T006 [P] Create core data models (`ProjectDocument`, `ThoughtData`, `ThoughtTree`, `ThoughtNode`, `NodeRelation`) with exact fields from `data-model.md` in `src/FacilIt.Core/Models/ThoughtModels.cs`
+- [X] T007 [P] Create rendering models (`RenderingState`, `NodeRenderStyle`) with default values from `data-model.md` in `src/FacilIt.Core/Models/RenderingModels.cs`
+- [X] T008 [P] Define `ITreeService`, `IGridSnapService`, `IFoldLevelService`, `IZoomService`, `IColorValidationService` signatures per `contracts/core-domain-api.md` in `src/FacilIt.Core/Services/IServices.cs`
+- [X] T009 [P] Define `IProjectStorage` and `ProjectLoadResult` per `contracts/core-domain-api.md` in `src/FacilIt.Core/Ports/IProjectStorage.cs`
 
 **Checkpoint**: 契約・型定義が完了し、`dotnet build FacilIt.sln` が通る状態。
 
