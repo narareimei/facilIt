@@ -58,7 +58,7 @@
 
 ### テスト設計・作成（別セッション／実装非参照） ⚠️
 
-- [ ] T010 [US1] [重要領域] In an isolated session (no implementation access), design and write unit tests for `ITreeService` (`ThoughtNode.Text` non-blank, unique `NodeId`, cycle prevention, `NodeRelation.SourceNodeId != TargetNodeId`, duplicate relation rejection, cascade delete per `data-model.md` and `contracts/core-domain-api.md`) in `tests/FacilIt.Core.Tests/TreeServiceTests.cs`
+- [X] T010 [US1] [重要領域] In an isolated session (no implementation access), design and write unit tests for `ITreeService` (`ThoughtNode.Text` non-blank, unique `NodeId`, cycle prevention, `NodeRelation.SourceNodeId != TargetNodeId`, duplicate relation rejection, cascade delete per `data-model.md` and `contracts/core-domain-api.md`) in `tests/FacilIt.Core.Tests/TreeServiceTests.cs`
 
 ### 実装（重要領域：テスト非公開で契約のみから実装）
 
@@ -84,10 +84,10 @@
 
 ### テスト設計・作成（別セッション／実装非参照） ⚠️
 
-- [ ] T016 [P] [US2] [通常領域-リファレンス] In an isolated session, write unit tests for `IGridSnapService` (`RenderingState.GridSize > 0`, `NodeRenderStyle.IsGridSnapped` per `data-model.md`) in `tests/FacilIt.Core.Tests/GridSnapServiceTests.cs` (verify Red state)
-- [ ] T017 [P] [US2] [通常領域] In an isolated session, write unit tests for `IFoldLevelService` (`RenderingState.TreeExpandLevels`, clamp `[0, MaxDepth]` per `data-model.md`) in `tests/FacilIt.Core.Tests/FoldLevelServiceTests.cs` (verify Red state)
-- [ ] T018 [P] [US2] [通常領域] In an isolated session, write unit tests for `IZoomService` (`RenderingState.ZoomScale` clamp `[0.25, 3.00]` per `data-model.md`) in `tests/FacilIt.Core.Tests/ZoomServiceTests.cs` (verify Red state)
-- [ ] T019 [P] [US2] [通常領域] In an isolated session, write unit tests for `IColorValidationService` (`NodeRenderStyle.ForegroundColorHex`, `NodeRenderStyle.BackgroundColorHex` per `data-model.md`) in `tests/FacilIt.Core.Tests/ColorValidationServiceTests.cs` (verify Red state)
+- [X] T016 [P] [US2] [通常領域-リファレンス] In an isolated session, write unit tests for `IGridSnapService` (`RenderingState.GridSize > 0`, `NodeRenderStyle.IsGridSnapped` per `data-model.md`) in `tests/FacilIt.Core.Tests/GridSnapServiceTests.cs` (verify Red state)
+- [X] T017 [P] [US2] [通常領域] In an isolated session, write unit tests for `IFoldLevelService` (`RenderingState.TreeExpandLevels`, clamp `[0, MaxDepth]` per `data-model.md`) in `tests/FacilIt.Core.Tests/FoldLevelServiceTests.cs` (verify Red state)
+- [X] T018 [P] [US2] [通常領域] In an isolated session, write unit tests for `IZoomService` (`RenderingState.ZoomScale` clamp `[0.25, 3.00]` per `data-model.md`) in `tests/FacilIt.Core.Tests/ZoomServiceTests.cs` (verify Red state)
+- [X] T019 [P] [US2] [通常領域] In an isolated session, write unit tests for `IColorValidationService` (`NodeRenderStyle.ForegroundColorHex`, `NodeRenderStyle.BackgroundColorHex` per `data-model.md`) in `tests/FacilIt.Core.Tests/ColorValidationServiceTests.cs` (verify Red state)
 
 ### 実装（通常領域：TDD型・テスト参照可／書き換え禁止）
 
@@ -113,7 +113,7 @@
 
 ### テスト設計・作成（別セッション／実装非参照） ⚠️
 
-- [ ] T026 [US3] [重要領域] In an isolated session (no implementation access), design and write tests for `IProjectStorage` (round-trip `data`/`rendering` separation, human-readable indented UTF-8 JSON per `contracts/project-file-schema.md`, atomic overwrite safety, corrupt `data` error, `rendering`-missing fallback) in `tests/FacilIt.Infrastructure.Tests/JsonProjectStorageTests.cs`
+- [X] T026 [US3] [重要領域] In an isolated session (no implementation access), design and write tests for `IProjectStorage` (round-trip `data`/`rendering` separation, human-readable indented UTF-8 JSON per `contracts/project-file-schema.md`, atomic overwrite safety, corrupt `data` error, `rendering`-missing fallback) in `tests/FacilIt.Infrastructure.Tests/JsonProjectStorageTests.cs`
 
 ### 実装（重要領域：テスト非公開で契約のみから実装）
 
