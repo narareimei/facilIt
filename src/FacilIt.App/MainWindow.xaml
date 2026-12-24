@@ -3,10 +3,226 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:FacilIt.App"
+        xmlns:conv="clr-namespace:FacilIt.App.Converters"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="{Binding WindowTitle}"
+        Height="760"
+        Width="1220"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="Window_PreviewKeyDown">
 
-    </Grid>
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <conv:HexColorToBrushConverter x:Key="FgColorConverter" DefaultBrush="#FF111827" />
+        <conv:HexColorToBrushConverter x:Key="BgColorConverter" DefaultBrush="#FFFFFFFF" />
+
+        <DrawingBrush x:Key="GridBackgroundBrush"
+                      TileMode="Tile"
+                      Viewport="0,0,20,20"
+                      ViewportUnits="Absolute">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <LineGeometry StartPoint="0,0" EndPoint="20,0" />
+                            <LineGeometry StartPoint="0,0" EndPoint="0,20" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFE5E7EB" Thickness="1" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- 上部ツールバー -->
+        <ToolBarTray DockPanel.Dock="Top" Background="#FFF8FAFC">
+            <ToolBar Band="0" BandIndex="0">
+                <Button Content="新規" Padding="8,4" Click="NewProject_Click" ToolTip="新規プロジェクト (Ctrl+N)" />
+                <Button Content="開く..." Padding="8,4" Click="OpenProject_Click" ToolTip="プロジェクトを開く (Ctrl+O)" />
+                <Button Content="上書き保存" Padding="8,4" Click="SaveProject_Click" ToolTip="上書き保存 (Ctrl+S)" />
+                <Button Content="名前を付けて保存..." Padding="8,4" Click="SaveAsProject_Click" ToolTip="名前を付けて保存 (Ctrl+Shift+S)" />
+                <Separator />
+                <Button Content="元に戻す" Padding="8,4" Click="Undo_Click" IsEnabled="{Binding CanUndo}" ToolTip="元に戻す (Ctrl+Z)" />
+                <Button Content="やり直し" Padding="8,4" Click="Redo_Click" IsEnabled="{Binding CanRedo}" ToolTip="やり直し (Ctrl+Y)" />
+                <Separator />
+                <Button Content="+ ツリー" Padding="8,4" FontWeight="SemiBold" Click="AddTree_Click" ToolTip="新しいツリーを追加" />
+                <Button Content="+ 子ノード (Shift+Enter)" Padding="8,4" Click="AddChild_Click" ToolTip="選択ノードに子を追加 (Shift+Enter)" />
+                <Button Content="削除 (Del)" Padding="8,4" Click="DeleteNode_Click" ToolTip="選択ノードを削除 (Delete)" />
+                <Button x:Name="RelationButton" Content="関連付け" Padding="8,4" Click="ToggleRelationMode_Click" ToolTip="ノード間を関連付け">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsRelationMode}" Value="True">
+                                    <Setter Property="Background" Value="#FFFDE68A" />
+                                    <Setter Property="FontWeight" Value="Bold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Separator />
+                <CheckBox Content="グリッド吸着" IsChecked="{Binding SnapToGrid}" VerticalAlignment="Center" Margin="4,0" ToolTip="Shiftキーを押しながらドラッグすると一時的に微調整できます" />
+                <Separator />
+                <Button Content="全体 -" Padding="6,4" Click="CollapseAll_Click" ToolTip="全ツリーを1段階折りたたむ" />
+                <Button Content="全体 +" Padding="6,4" Click="ExpandAll_Click" ToolTip="全ツリーを1段階展開する" />
+                <Separator />
+                <Button Content="縮小" Padding="6,4" Click="ZoomOut_Click" ToolTip="画面を縮小 (Ctrl+ホイール)" />
+                <Button Content="{Binding ZoomPercentageText}" Padding="8,4" Click="ResetZoom_Click" ToolTip="クリックで100%にリセット" />
+                <Button Content="拡大" Padding="6,4" Click="ZoomIn_Click" ToolTip="画面を拡大 (Ctrl+ホイール)" />
+            </ToolBar>
+
+            <ToolBar Band="1" BandIndex="0">
+                <TextBlock Text="文字色:" VerticalAlignment="Center" Margin="4,0" />
+                <Button Width="22" Height="22" Background="#FF111827" Tag="#111827" Click="SetFgColor_Click" ToolTip="黒" Margin="2" />
+                <Button Width="22" Height="22" Background="#FFDC2626" Tag="#DC2626" Click="SetFgColor_Click" ToolTip="赤" Margin="2" />
+                <Button Width="22" Height="22" Background="#FF2563EB" Tag="#2563EB" Click="SetFgColor_Click" ToolTip="青" Margin="2" />
+                <Button Width="22" Height="22" Background="#FF059669" Tag="#059669" Click="SetFgColor_Click" ToolTip="緑" Margin="2" />
+                <Separator />
+                <TextBlock Text="背景色:" VerticalAlignment="Center" Margin="4,0" />
+                <Button Width="22" Height="22" Background="#FFFFFFFF" BorderBrush="#FFCBD5E1" BorderThickness="1" Tag="#FFFFFF" Click="SetBgColor_Click" ToolTip="白" Margin="2" />
+                <Button Width="22" Height="22" Background="#FFFEF08A" Tag="#FEF08A" Click="SetBgColor_Click" ToolTip="黄" Margin="2" />
+                <Button Width="22" Height="22" Background="#FFBAE6FD" Tag="#BAE6FD" Click="SetBgColor_Click" ToolTip="水色" Margin="2" />
+                <Button Width="22" Height="22" Background="#FFFECDD3" Tag="#FECDD3" Click="SetBgColor_Click" ToolTip="薄ピンク" Margin="2" />
+                <Button Content="色リセット" Padding="6,3" Click="ResetColors_Click" Margin="6,0,0,0" />
+            </ToolBar>
+        </ToolBarTray>
+
+        <!-- 下部ステータスバー -->
+        <StatusBar DockPanel.Dock="Bottom" Background="#FFF1F5F9">
+            <StatusBarItem>
+                <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" Foreground="#FF334155" />
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- メイン思考キャンバス -->
+        <ScrollViewer x:Name="WorkspaceScrollViewer"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto"
+                      Background="#FFF8FAFC">
+            <Grid x:Name="ZoomContainer"
+                  Width="3200"
+                  Height="2200"
+                  Focusable="True"
+                  FocusVisualStyle="{x:Null}"
+                  Background="{StaticResource GridBackgroundBrush}"
+                  MouseLeftButtonDown="Canvas_MouseLeftButtonDown"
+                  PreviewMouseWheel="Canvas_PreviewMouseWheel">
+                <Grid.LayoutTransform>
+                    <ScaleTransform ScaleX="{Binding ZoomScale}" ScaleY="{Binding ZoomScale}" />
+                </Grid.LayoutTransform>
+
+                <!-- 親子線・関連線レイヤー -->
+                <ItemsControl ItemsSource="{Binding Edges}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Line X1="{Binding X1}"
+                                  Y1="{Binding Y1}"
+                                  X2="{Binding X2}"
+                                  Y2="{Binding Y2}"
+                                  MouseRightButtonDown="EdgeLine_MouseRightButtonDown">
+                                <Line.Style>
+                                    <Style TargetType="Line">
+                                        <Setter Property="Stroke" Value="#FF64748B" />
+                                        <Setter Property="StrokeThickness" Value="2" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsRelation}" Value="True">
+                                                <Setter Property="Stroke" Value="#FFF97316" />
+                                                <Setter Property="StrokeThickness" Value="2.5" />
+                                                <Setter Property="StrokeDashArray" Value="5 3" />
+                                                <Setter Property="Cursor" Value="Hand" />
+                                                <Setter Property="ToolTip" Value="右クリックでこの関連付けを削除" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Line.Style>
+                            </Line>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- ノードレイヤー -->
+                <ItemsControl ItemsSource="{Binding Nodes}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemContainerStyle>
+                        <Style TargetType="ContentPresenter">
+                            <Setter Property="Canvas.Left" Value="{Binding X}" />
+                            <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                        </Style>
+                    </ItemsControl.ItemContainerStyle>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border MinWidth="148"
+                                    MaxWidth="260"
+                                    MinHeight="36"
+                                    Padding="10,6"
+                                    CornerRadius="6"
+                                    Background="{Binding BackgroundHex, Converter={StaticResource BgColorConverter}}"
+                                    MouseLeftButtonDown="Node_MouseLeftButtonDown"
+                                    MouseMove="Node_MouseMove"
+                                    MouseLeftButtonUp="Node_MouseLeftButtonUp">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="BorderBrush" Value="#FF94A3B8" />
+                                        <Setter Property="BorderThickness" Value="1.5" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="BorderBrush" Value="#FF2563EB" />
+                                                <Setter Property="BorderThickness" Value="2.5" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsRelationSource}" Value="True">
+                                                <Setter Property="BorderBrush" Value="#FFF97316" />
+                                                <Setter Property="BorderThickness" Value="3" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+
+                                <Grid>
+                                    <TextBlock Text="{Binding Text}"
+                                               FontSize="14"
+                                               FontWeight="Medium"
+                                               Foreground="{Binding ForegroundHex, Converter={StaticResource FgColorConverter}}"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+
+                                    <TextBox x:Name="NodeEditBox"
+                                             Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                                             FontSize="14"
+                                             Padding="2,1"
+                                             Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}"
+                                             Loaded="NodeEditBox_Loaded"
+                                             IsVisibleChanged="NodeEditBox_IsVisibleChanged"
+                                             PreviewKeyDown="NodeEditBox_PreviewKeyDown"
+                                             LostFocus="NodeEditBox_LostFocus" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
 </Window>

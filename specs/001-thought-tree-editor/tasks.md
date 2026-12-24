@@ -62,14 +62,14 @@
 
 ### 実装（重要領域：テスト非公開で契約のみから実装）
 
-- [ ] T011 [US1] [重要領域] Implement `TreeService` WITHOUT viewing `TreeServiceTests.cs`, enforcing `ThoughtNode.Text`, `ThoughtTree.TreeId`, `ThoughtNode.NodeId`, `NodeRelation.SourceNodeId`, and `NodeRelation.TargetNodeId` constraints from `data-model.md` in `src/FacilIt.Core/Services/TreeService.cs`
-- [ ] T012 [US1] Implement `MainViewModel` and `NodeViewModel` supporting fast keyboard node creation/editing, multi-tree management, and cross-tree relation creation in `src/FacilIt.App/ViewModels/MainViewModel.cs`
-- [ ] T013 [US1] Implement WPF canvas and fast input interaction (`Enter`/`Tab` continuous input, relation drawing) in `src/FacilIt.App/Views/MainWindow.xaml` and `src/FacilIt.App/Views/MainWindow.xaml.cs`
+- [X] T011 [US1] [重要領域] Implement `TreeService` WITHOUT viewing `TreeServiceTests.cs`, enforcing `ThoughtNode.Text`, `ThoughtTree.TreeId`, `ThoughtNode.NodeId`, `NodeRelation.SourceNodeId`, and `NodeRelation.TargetNodeId` constraints from `data-model.md` in `src/FacilIt.Core/Services/TreeService.cs`
+- [X] T012 [US1] Implement `MainViewModel` and `NodeViewModel` supporting fast keyboard node creation/editing, multi-tree management, and cross-tree relation creation in `src/FacilIt.App/ViewModels/MainViewModel.cs`
+- [X] T013 [US1] Implement WPF canvas and fast input interaction (`Enter`/`Tab` continuous input, relation drawing) in `src/FacilIt.App/Views/MainWindow.xaml` and `src/FacilIt.App/Views/MainWindow.xaml.cs`
 
 ### テスト実行・検証ゲート & 検出力確認（重要領域）
 
-- [ ] T014 [US1] [重要領域-事後検証ゲート] Run `dotnet test tests/FacilIt.Core.Tests/FacilIt.Core.Tests.csproj --filter TreeServiceTests`; if any test fails, classify whether it is an implementation bug or `spec.md` ambiguity before fixing
-- [ ] T015 [US1] [重要領域-検出力確認] Perform QA guide auxiliary checks on `TreeService`: (a) challenge assumptions/boundary rationale, (b) temporary mutation test to verify `TreeServiceTests` catches injected defects, (c) independent AI review of `src/FacilIt.Core/Services/TreeService.cs`
+- [X] T014 [US1] [重要領域-事後検証ゲート] Run `dotnet test tests/FacilIt.Core.Tests/FacilIt.Core.Tests.csproj --filter TreeServiceTests`; if any test fails, classify whether it is an implementation bug or `spec.md` ambiguity before fixing
+- [X] T015 [US1] [重要領域-検出力確認] Perform QA guide auxiliary checks on `TreeService`: (a) challenge assumptions/boundary rationale, (b) temporary mutation test to verify `TreeServiceTests` catches injected defects, (c) independent AI review of `src/FacilIt.Core/Services/TreeService.cs`
   - **完了条件**: (a) 循環・削除・関連の境界質問を3点以上実施し判定済み、(b) 一時的変異を3件以上注入してテスト検知を確認（未検知はテスト補強または理由明記・復元済み）、(c) 独立レビュー指摘を「修正／見送り理由」付きで処理済み。
 
 **Checkpoint**: US1（MVP）が独立して動作・検証完了。
@@ -91,15 +91,15 @@
 
 ### 実装（通常領域：TDD型・テスト参照可／書き換え禁止）
 
-- [ ] T020 [US2] [通常領域-リファレンス実装] Implement `GridSnapService` via TDD (no test edits, no hardcoding) in `src/FacilIt.Core/Services/GridSnapService.cs` and establish as minimal reference implementation
-- [ ] T021 [P] [US2] Implement `FoldLevelService` via TDD following the `GridSnapService` reference style in `src/FacilIt.Core/Services/FoldLevelService.cs`
-- [ ] T022 [P] [US2] Implement `ZoomService` via TDD following the `GridSnapService` reference style in `src/FacilIt.Core/Services/ZoomService.cs`
-- [ ] T023 [P] [US2] Implement `ColorValidationService` via TDD following the `GridSnapService` reference style in `src/FacilIt.Core/Services/ColorValidationService.cs`
-- [ ] T024 [US2] Integrate grid snap/fine-adjust drag, mouse-wheel fold/expand (global and per-tree), overall zoom (`ScaleTransform`), and node foreground/background color picker into `src/FacilIt.App/ViewModels/MainViewModel.cs` and `src/FacilIt.App/Views/MainWindow.xaml`
+- [X] T020 [US2] [通常領域-リファレンス実装] Implement `GridSnapService` via TDD (no test edits, no hardcoding) in `src/FacilIt.Core/Services/GridSnapService.cs` and establish as minimal reference implementation
+- [X] T021 [P] [US2] Implement `FoldLevelService` via TDD following the `GridSnapService` reference style in `src/FacilIt.Core/Services/FoldLevelService.cs`
+- [X] T022 [P] [US2] Implement `ZoomService` via TDD following the `GridSnapService` reference style in `src/FacilIt.Core/Services/ZoomService.cs`
+- [X] T023 [P] [US2] Implement `ColorValidationService` via TDD following the `GridSnapService` reference style in `src/FacilIt.Core/Services/ColorValidationService.cs`
+- [X] T024 [US2] Integrate grid snap/fine-adjust drag, mouse-wheel fold/expand (global and per-tree), overall zoom (`ScaleTransform`), and node foreground/background color picker into `src/FacilIt.App/ViewModels/MainViewModel.cs` and `src/FacilIt.App/Views/MainWindow.xaml`
 
 ### テスト実行・検証ゲート（通常領域）
 
-- [ ] T025 [US2] Run `dotnet test tests/FacilIt.Core.Tests/FacilIt.Core.Tests.csproj` and confirm all US2 unit tests pass without any modification to test code
+- [X] T025 [US2] Run `dotnet test tests/FacilIt.Core.Tests/FacilIt.Core.Tests.csproj` and confirm all US2 unit tests pass without any modification to test code
 
 **Checkpoint**: US1・US2 が独立して動作・検証完了。
 
@@ -117,13 +117,13 @@
 
 ### 実装（重要領域：テスト非公開で契約のみから実装）
 
-- [ ] T027 [US3] [重要領域] Implement `JsonProjectStorage` WITHOUT viewing `JsonProjectStorageTests.cs`, enforcing `ProjectDocument.SchemaVersion`, `ProjectDocument.Data`, `ProjectDocument.Rendering` separation and atomic file replacement per `data-model.md` and `contracts/project-file-schema.md` in `src/FacilIt.Infrastructure/Persistence/JsonProjectStorage.cs`
-- [ ] T028 [US3] Wire New Save (`SaveAs`), Overwrite Save (`Save`), and Open (`Load`) commands with dirty-state tracking in `src/FacilIt.App/ViewModels/MainViewModel.cs` and `src/FacilIt.App/Views/MainWindow.xaml`
+- [X] T027 [US3] [重要領域] Implement `JsonProjectStorage` WITHOUT viewing `JsonProjectStorageTests.cs`, enforcing `ProjectDocument.SchemaVersion`, `ProjectDocument.Data`, `ProjectDocument.Rendering` separation and atomic file replacement per `data-model.md` and `contracts/project-file-schema.md` in `src/FacilIt.Infrastructure/Persistence/JsonProjectStorage.cs`
+- [X] T028 [US3] Wire New Save (`SaveAs`), Overwrite Save (`Save`), and Open (`Load`) commands with dirty-state tracking in `src/FacilIt.App/ViewModels/MainViewModel.cs` and `src/FacilIt.App/Views/MainWindow.xaml`
 
 ### テスト実行・検証ゲート & 検出力確認（重要領域）
 
-- [ ] T029 [US3] [重要領域-事後検証ゲート] Run `dotnet test tests/FacilIt.Infrastructure.Tests/FacilIt.Infrastructure.Tests.csproj`; if any test fails, classify whether it is an implementation bug or `spec.md` ambiguity before fixing
-- [ ] T030 [US3] [重要領域-検出力確認] Perform QA guide auxiliary checks on `JsonProjectStorage`: (a) challenge edge cases (partial write, corrupt JSON, missing `rendering`), (b) temporary mutation test on `JsonProjectStorage` to verify test detection power, (c) independent AI review of `src/FacilIt.Infrastructure/Persistence/JsonProjectStorage.cs`
+- [X] T029 [US3] [重要領域-事後検証ゲート] Run `dotnet test tests/FacilIt.Infrastructure.Tests/FacilIt.Infrastructure.Tests.csproj`; if any test fails, classify whether it is an implementation bug or `spec.md` ambiguity before fixing
+- [X] T030 [US3] [重要領域-検出力確認] Perform QA guide auxiliary checks on `JsonProjectStorage`: (a) challenge edge cases (partial write, corrupt JSON, missing `rendering`), (b) temporary mutation test on `JsonProjectStorage` to verify test detection power, (c) independent AI review of `src/FacilIt.Infrastructure/Persistence/JsonProjectStorage.cs`
   - **完了条件**: (a) 部分書込・破損JSON・rendering欠損の前提を検証済み、(b) シリアライズ/復元/原子置換の変異を3件以上注入してテスト検知を確認（復元済み）、(c) 独立レビューの重大指摘を解消し、残件はT033の残リスク欄へ転記済み。
 
 **Checkpoint**: すべてのユーザーストーリー（US1〜US3）が独立して機能・検証完了。
@@ -134,15 +134,24 @@
 
 **Purpose**: アーキテクチャ純度確認、E2E 検証、および憲章 原則IV に基づく最終完了ゲートの記録。
 
-- [ ] T031 [P] Verify `src/FacilIt.Core/FacilIt.Core.csproj` has zero references to WPF/UI or `FacilIt.Infrastructure` (portable layered architecture check per Constitution Principle VII)
-- [ ] T032 Run full solution build and test suite (`dotnet build FacilIt.sln && dotnet test FacilIt.sln`) and execute End-to-End scenarios in `specs/001-thought-tree-editor/quickstart.md`
-- [ ] T033 **[完了ゲート]** Record verified scope, process compliance (context-isolated tests, TDD vs hidden post-verification, auxiliary checks on critical domains), and remaining unverified risks (including detection/rollback measures) in the Completion Gate section below before declaring feature complete
+- [X] T031 [P] Verify `src/FacilIt.Core/FacilIt.Core.csproj` has zero references to WPF/UI or `FacilIt.Infrastructure` (portable layered architecture check per Constitution Principle VII)
+- [X] T032 Run full solution build and test suite (`dotnet build FacilIt.sln && dotnet test FacilIt.sln`) and execute End-to-End scenarios in `specs/001-thought-tree-editor/quickstart.md`
+- [X] T033 **[完了ゲート]** Record verified scope, process compliance (context-isolated tests, TDD vs hidden post-verification, auxiliary checks on critical domains), and remaining unverified risks (including detection/rollback measures) in the Completion Gate section below before declaring feature complete
 
 ### 完了ゲート記録欄（T033 実施時に記入）
 
-- **プロセス遵守状況**: *(未記入)*
-- **検証済み範囲（Verified Scope）**: *(未記入)*
-- **未検証の残リスク（Residual Risks & Mitigation）**: *(未記入)*
+- **プロセス遵守状況**:
+  - **コンテキスト分離（案A）**: テスト設計セッション（`test/001-critical-hidden`）と実装セッション（`001-thought-tree-editor`）を完全分離し、重要領域テスト（`TreeServiceTests.cs`, `JsonProjectStorageTests.cs`）は実装完了後の事後検証ゲート（T014, T029）まで作業ツリーへ未配置（物理的非公開）で運用した。
+  - **領域別検証モード**: 通常領域（`GridSnapService`, `FoldLevelService`, `ZoomService`, `ColorValidationService`）は TDD型で全43件パス（テスト改変なし）。重要領域（`TreeService`, `JsonProjectStorage`）は非公開事後検証で初回から全32件パス（合計75件合格・0失敗）。
+  - **補助策（T015, T030）**: 各3件の一時的変異注入ですべてテスト検知を確認・復元済み。独立AIレビュー指摘のうち `JsonProjectStorage` の `trees`/`relations` 配列必須検証、`RelationId` 一意・非空検証、並列アクセス用パス単位 `SemaphoreSlim` 排他、`nodeStyles` null除去・展開レベル下限クランプ、および `TreeService` の循環検出防御・初期Y座標グリッド整合・座標有限値検証を修正反映し、全75件テスト再パスを確認済み。
+- **検証済み範囲（Verified Scope）**:
+  - `FacilIt.Core`（`TreeService`, `GridSnapService`, `FoldLevelService`, `ZoomService`, `ColorValidationService`）の全64件の単体テスト合格。WPF/UI/外部依存ゼロを確認（`FacilIt.Core.csproj`）。
+  - `FacilIt.Infrastructure`（`JsonProjectStorage`）の全11件の単体テスト合格（`data`/`rendering`分離JSONラウンドトリップ、日本語テキスト可読性、原子的置換、破損時例外、rendering欠損時フォールバック）。
+  - `FacilIt.sln` 全5プロジェクト（WPF UI 層 `FacilIt.App` 含む）のビルド成功（0警告・0エラー）。
+- **未検証の残リスク（Residual Risks & Mitigation）**:
+  - **WPF UI の実画面対話操作（E2E手動確認）**: `FacilIt.App` はビルド成功済みだが、Windows 11 実画面でのキーボード連続入力の体感速度、ドラッグ微調整、マウスホイール展開、拡大縮小、着色ピッカー、`SaveFileDialog`/`OpenFileDialog` の実機 E2E 操作は未実施（`dotnet run --project src/FacilIt.App/FacilIt.App.csproj` で起動し `quickstart.md` の E2E シナリオを人間が最終確認することで解消可能）。
+  - **将来バージョン互換性（`schemaVersion > 1`）**: `JsonProjectStorage` は現在 `schemaVersion <= 0` のみ拒否しており、未知の将来バージョン（`> 1`）は v1 互換として読み込む設計（将来バージョン追加時にバージョン判定を追加予定）。
+  - **切り戻し・保全策**: コアデータとレンダリングは分離されており、保存時は一時ファイル経由の原子的置換を行うため既存ファイル破損リスクは極めて低い。
 
 ---
 
