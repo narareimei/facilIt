@@ -15,7 +15,7 @@ namespace FacilIt.App.ViewModels;
 /// </summary>
 public sealed class MainViewModel : INotifyPropertyChanged
 {
-    private const double NodeWidth = 148.0;
+    private const double NodeWidth = 160.0;
     private const double NodeHeight = 36.0;
     private const int MaxUndoSteps = 50;
 
@@ -35,6 +35,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private NodeViewModel? _selectedNode;
     private string? _relationSourceNodeId;
     private bool _isRelationMode;
+    private bool _showGrid = true;
     private string _statusMessage = "ダブルクリック: 新規ツリー / Enter: 同階層追加 / Shift+Enter: 子ノード追加 / Tab・矢印: 移動 / F2: 編集";
 
     public MainViewModel()
@@ -139,6 +140,18 @@ public sealed class MainViewModel : INotifyPropertyChanged
     }
 
     public double GridSize => _document.Rendering.GridSize;
+
+    public bool ShowGrid
+    {
+        get => _showGrid;
+        set
+        {
+            if (SetField(ref _showGrid, value))
+            {
+                StatusMessage = value ? "グリッド線: 表示" : "グリッド線: 非表示";
+            }
+        }
+    }
 
     public NodeViewModel? SelectedNode
     {
@@ -436,7 +449,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         PushUndoSnapshot();
     }
 
-    public void MoveNode(NodeViewModel node, double rawX, double rawY, bool forceFreeMove)
+    public void MoveNode(NodeViewModel node, double rawX, double rawY, bool forceFreeMove, bool includeDescendants = false)
     {
         var snap = SnapToGrid && !forceFreeMove;
         var (x, y) = _gridSnapService.ResolvePosition(rawX, rawY, _document.Rendering.GridSize, snap);
@@ -447,12 +460,41 @@ public sealed class MainViewModel : INotifyPropertyChanged
             _document.Rendering.NodeStyles[node.NodeId] = style;
         }
 
+        var dx = x - node.X;
+        var dy = y - node.Y;
+
         style.X = x;
         style.Y = y;
         style.IsGridSnapped = snap;
 
         node.X = x;
         node.Y = y;
+
+        if (includeDescendants && (Math.Abs(dx) > 1e-9 || Math.Abs(dy) > 1e-9))
+        {
+            var domainNode = FindThoughtNode(_document, node.NodeId);
+            if (domainNode is not null)
+            {
+                var descendantIds = new HashSet<string>(StringComparer.Ordinal);
+                CollectDescendantIds(domainNode, descendantIds);
+                foreach (var descId in descendantIds)
+                {
+                    if (_document.Rendering.NodeStyles.TryGetValue(descId, out var descStyle))
+                    {
+                        descStyle.X += dx;
+                        descStyle.Y += dy;
+                        descStyle.IsGridSnapped = snap;
+                    }
+
+                    var descVm = Nodes.FirstOrDefault(n => n.NodeId == descId);
+                    if (descVm is not null)
+                    {
+                        descVm.X += dx;
+                        descVm.Y += dy;
+                    }
+                }
+            }
+        }
 
         RebuildEdges();
         MarkDirty();
@@ -535,6 +577,33 @@ public sealed class MainViewModel : INotifyPropertyChanged
         MarkDirty();
         RebuildEdges();
         StatusMessage = "関連付けを削除しました。";
+    }
+
+    public IReadOnlyList<(string RelationId, string OtherNodeText)> GetRelationsForNode(string nodeId)
+    {
+        var result = new List<(string RelationId, string OtherNodeText)>();
+        foreach (var relation in _document.Data.Relations)
+        {
+            string? otherId = null;
+            if (string.Equals(relation.SourceNodeId, nodeId, StringComparison.Ordinal))
+            {
+                otherId = relation.TargetNodeId;
+            }
+            else if (string.Equals(relation.TargetNodeId, nodeId, StringComparison.Ordinal))
+            {
+                otherId = relation.SourceNodeId;
+            }
+
+            if (otherId is null)
+            {
+                continue;
+            }
+
+            var otherText = FindThoughtNode(_document, otherId)?.Text ?? "(不明)";
+            result.Add((relation.RelationId, otherText));
+        }
+
+        return result;
     }
 
     public void AdjustZoom(double stepDelta)
@@ -924,6 +993,19 @@ public sealed class MainViewModel : INotifyPropertyChanged
                     Y2 = dst.Y + NodeHeight / 2.0
                 });
             }
+        }
+    }
+
+    private static void CollectDescendantIds(ThoughtNode parent, HashSet<string> ids)
+    {
+        foreach (var child in parent.Children)
+        {
+            if (!string.IsNullOrEmpty(child.NodeId))
+            {
+                ids.Add(child.NodeId);
+            }
+
+            CollectDescendantIds(child, ids);
         }
     }
 

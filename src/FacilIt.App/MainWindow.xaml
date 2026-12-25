@@ -6,6 +6,7 @@
         xmlns:conv="clr-namespace:FacilIt.App.Converters"
         mc:Ignorable="d"
         Title="{Binding WindowTitle}"
+        Icon="Assets/app.ico"
         Height="760"
         Width="1220"
         WindowStartupLocation="CenterScreen"
@@ -29,7 +30,7 @@
                         </GeometryGroup>
                     </GeometryDrawing.Geometry>
                     <GeometryDrawing.Pen>
-                        <Pen Brush="#FFE5E7EB" Thickness="1" />
+                        <Pen Brush="#1464748B" Thickness="1" />
                     </GeometryDrawing.Pen>
                 </GeometryDrawing>
             </DrawingBrush.Drawing>
@@ -64,7 +65,8 @@
                     </Button.Style>
                 </Button>
                 <Separator />
-                <CheckBox Content="グリッド吸着" IsChecked="{Binding SnapToGrid}" VerticalAlignment="Center" Margin="4,0" ToolTip="Shiftキーを押しながらドラッグすると一時的に微調整できます" />
+                <CheckBox Content="グリッド吸着" IsChecked="{Binding SnapToGrid}" VerticalAlignment="Center" Margin="4,0" ToolTip="Alt+ドラッグ: 一時的に微調整 / Shift+ドラッグ: 子孫も一括移動" />
+                <CheckBox Content="グリッド表示" IsChecked="{Binding ShowGrid}" VerticalAlignment="Center" Margin="4,0" ToolTip="背景グリッド線の表示／非表示を切り替えます" />
                 <Separator />
                 <Button Content="全体 -" Padding="6,4" Click="CollapseAll_Click" ToolTip="全ツリーを1段階折りたたむ" />
                 <Button Content="全体 +" Padding="6,4" Click="ExpandAll_Click" ToolTip="全ツリーを1段階展開する" />
@@ -90,8 +92,18 @@
             </ToolBar>
         </ToolBarTray>
 
-        <!-- 下部ステータスバー -->
+        <!-- 下部ステータスバー（左: 状態通知 / 右: 常駐操作ガイド） -->
         <StatusBar DockPanel.Dock="Bottom" Background="#FFF1F5F9">
+            <StatusBar.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <DockPanel LastChildFill="True" />
+                </ItemsPanelTemplate>
+            </StatusBar.ItemsPanel>
+            <StatusBarItem DockPanel.Dock="Right" Margin="0,0,8,0">
+                <TextBlock Text="操作ガイド: [背景左ドラッグ]画面移動 | [Shift+ドラッグ]子孫移動 | [Alt+ドラッグ]微調整 | [ホイール]展開(ノード上=個別) | [Ctrl+ホイール]拡大縮小 | [ノード右クリック]関連操作"
+                           FontSize="11.5"
+                           Foreground="#FF64748B" />
+            </StatusBarItem>
             <StatusBarItem>
                 <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" Foreground="#FF334155" />
             </StatusBarItem>
@@ -101,15 +113,26 @@
         <ScrollViewer x:Name="WorkspaceScrollViewer"
                       HorizontalScrollBarVisibility="Auto"
                       VerticalScrollBarVisibility="Auto"
-                      Background="#FFF8FAFC">
+                      Background="#FFF8FAFC"
+                      PreviewMouseMove="WorkspaceScrollViewer_PreviewMouseMove"
+                      PreviewMouseLeftButtonUp="WorkspaceScrollViewer_PreviewMouseLeftButtonUp">
             <Grid x:Name="ZoomContainer"
                   Width="3200"
                   Height="2200"
                   Focusable="True"
                   FocusVisualStyle="{x:Null}"
-                  Background="{StaticResource GridBackgroundBrush}"
                   MouseLeftButtonDown="Canvas_MouseLeftButtonDown"
                   PreviewMouseWheel="Canvas_PreviewMouseWheel">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Background" Value="{StaticResource GridBackgroundBrush}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ShowGrid}" Value="False">
+                                <Setter Property="Background" Value="#FFF8FAFC" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
                 <Grid.LayoutTransform>
                     <ScaleTransform ScaleX="{Binding ZoomScale}" ScaleY="{Binding ZoomScale}" />
                 </Grid.LayoutTransform>
@@ -126,19 +149,17 @@
                             <Line X1="{Binding X1}"
                                   Y1="{Binding Y1}"
                                   X2="{Binding X2}"
-                                  Y2="{Binding Y2}"
-                                  MouseRightButtonDown="EdgeLine_MouseRightButtonDown">
+                                  Y2="{Binding Y2}">
                                 <Line.Style>
                                     <Style TargetType="Line">
                                         <Setter Property="Stroke" Value="#FF64748B" />
                                         <Setter Property="StrokeThickness" Value="2" />
+                                        <Setter Property="IsHitTestVisible" Value="False" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsRelation}" Value="True">
                                                 <Setter Property="Stroke" Value="#FFF97316" />
                                                 <Setter Property="StrokeThickness" Value="2.5" />
                                                 <Setter Property="StrokeDashArray" Value="5 3" />
-                                                <Setter Property="Cursor" Value="Hand" />
-                                                <Setter Property="ToolTip" Value="右クリックでこの関連付けを削除" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -163,15 +184,15 @@
                     </ItemsControl.ItemContainerStyle>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border MinWidth="148"
-                                    MaxWidth="260"
+                            <Border Width="160"
                                     MinHeight="36"
                                     Padding="10,6"
                                     CornerRadius="6"
                                     Background="{Binding BackgroundHex, Converter={StaticResource BgColorConverter}}"
                                     MouseLeftButtonDown="Node_MouseLeftButtonDown"
                                     MouseMove="Node_MouseMove"
-                                    MouseLeftButtonUp="Node_MouseLeftButtonUp">
+                                    MouseLeftButtonUp="Node_MouseLeftButtonUp"
+                                    MouseRightButtonUp="Node_MouseRightButtonUp">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="BorderBrush" Value="#FF94A3B8" />
@@ -212,6 +233,7 @@
                                              Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
                                              FontSize="14"
                                              Padding="2,1"
+                                             TextWrapping="Wrap"
                                              Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}"
                                              Loaded="NodeEditBox_Loaded"
                                              IsVisibleChanged="NodeEditBox_IsVisibleChanged"

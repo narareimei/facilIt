@@ -25,6 +25,12 @@ public partial class MainWindow : Window
     private bool _isDragging;
     private bool _dragSnapshotCaptured;
 
+    private bool _isLeftPanCandidate;
+    private bool _isLeftPanning;
+    private Point _leftPanStartScreenPos;
+    private double _leftPanStartHOffset;
+    private double _leftPanStartVOffset;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -214,6 +220,12 @@ public partial class MainWindow : Window
             _viewModel.CancelRelationMode();
         }
         ZoomContainer.Focus();
+
+        _isLeftPanCandidate = true;
+        _isLeftPanning = false;
+        _leftPanStartScreenPos = e.GetPosition(WorkspaceScrollViewer);
+        _leftPanStartHOffset = WorkspaceScrollViewer.HorizontalOffset;
+        _leftPanStartVOffset = WorkspaceScrollViewer.VerticalOffset;
     }
 
     private void Canvas_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
@@ -302,9 +314,10 @@ public partial class MainWindow : Window
         }
         var rawX = _dragStartNodeX + (currentPos.X - _dragStartMousePos.X);
         var rawY = _dragStartNodeY + (currentPos.Y - _dragStartMousePos.Y);
-        var forceFreeMove = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
+        var forceFreeMove = Keyboard.Modifiers.HasFlag(ModifierKeys.Alt);
+        var includeDescendants = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
 
-        _viewModel.MoveNode(_draggingNode, rawX, rawY, forceFreeMove);
+        _viewModel.MoveNode(_draggingNode, rawX, rawY, forceFreeMove, includeDescendants);
     }
 
     private void Node_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
@@ -322,11 +335,94 @@ public partial class MainWindow : Window
         }
     }
 
-    private void EdgeLine_MouseRightButtonDown(object sender, MouseButtonEventArgs e)
+    private void Node_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (sender is Line line && line.DataContext is EdgeViewModel edge && edge.IsRelation && edge.RelationId is not null)
+        if (sender is not Border border || border.DataContext is not NodeViewModel node || node.IsEditing)
         {
-            _viewModel.RemoveRelation(edge.RelationId);
+            return;
+        }
+
+        _viewModel.SelectedNode = node;
+        ZoomContainer.Focus();
+
+        var menu = new ContextMenu();
+
+        var startRelItem = new MenuItem { Header = "このノードから関連付けを開始" };
+        startRelItem.Click += (_, _) => _viewModel.StartOrCompleteRelation(node);
+        menu.Items.Add(startRelItem);
+
+        var relations = _viewModel.GetRelationsForNode(node.NodeId);
+        menu.Items.Add(new Separator());
+        if (relations.Count == 0)
+        {
+            menu.Items.Add(new MenuItem
+            {
+                Header = "関連付けはありません",
+                IsEnabled = false
+            });
+        }
+        else
+        {
+            foreach (var (relationId, otherText) in relations)
+            {
+                var delItem = new MenuItem { Header = $"関連を削除: 「{otherText}」" };
+                delItem.Click += (_, _) => _viewModel.RemoveRelation(relationId);
+                menu.Items.Add(delItem);
+            }
+        }
+
+        menu.PlacementTarget = border;
+        menu.IsOpen = true;
+        e.Handled = true;
+    }
+
+    private void WorkspaceScrollViewer_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_isLeftPanCandidate || e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        var currentPos = e.GetPosition(WorkspaceScrollViewer);
+        var dx = currentPos.X - _leftPanStartScreenPos.X;
+        var dy = currentPos.Y - _leftPanStartScreenPos.Y;
+
+        if (!_isLeftPanning)
+        {
+            if (Math.Abs(dx) < 4.0 && Math.Abs(dy) < 4.0)
+            {
+                return;
+            }
+
+            _isLeftPanning = true;
+            WorkspaceScrollViewer.Cursor = Cursors.ScrollAll;
+            WorkspaceScrollViewer.CaptureMouse();
+        }
+
+        WorkspaceScrollViewer.ScrollToHorizontalOffset(_leftPanStartHOffset - dx);
+        WorkspaceScrollViewer.ScrollToVerticalOffset(_leftPanStartVOffset - dy);
+        e.Handled = true;
+    }
+
+    private void WorkspaceScrollViewer_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_isLeftPanCandidate)
+        {
+            return;
+        }
+
+        var wasPanning = _isLeftPanning;
+        _isLeftPanCandidate = false;
+        _isLeftPanning = false;
+        WorkspaceScrollViewer.Cursor = null;
+
+        if (WorkspaceScrollViewer.IsMouseCaptured)
+        {
+            WorkspaceScrollViewer.ReleaseMouseCapture();
+        }
+
+        if (wasPanning)
+        {
             e.Handled = true;
         }
     }
